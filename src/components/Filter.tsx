@@ -32,7 +32,7 @@ export const Filter = ({ filter, setFilter }: Props) => {
     });
   };
 
-  const handleSiteChange = (title: SiteTitle) =>
+  const handleCheckboxClick = (title: SiteTitle) =>
     setFilter({
       sites: {
         ...sites,
@@ -40,6 +40,22 @@ export const Filter = ({ filter, setFilter }: Props) => {
       },
       isAlsoShowGamesWithoutImplementation,
     });
+
+  const handleTextClick = (title: SiteTitle) => {
+    const isOnlySelected =
+      sites[title] &&
+      Object.entries(sites).every(([key, value]) => key === title || !value);
+
+    setFilter({
+      sites: Object.fromEntries(
+        Object.keys(sites).map((key) => [
+          key,
+          isOnlySelected ? true : key === title,
+        ]),
+      ) as SitesFilter,
+      isAlsoShowGamesWithoutImplementation: false,
+    });
+  };
 
   const handleIsAlsoShowGamesWithoutImplementationChange = () =>
     setFilter({
@@ -52,37 +68,49 @@ export const Filter = ({ filter, setFilter }: Props) => {
     <div style={{ paddingTop: '0.5rem' }}>
       <div className="line">
         <input
+          style={{ cursor: 'pointer' }}
           type="checkbox"
           id={SELECT_ALL}
           onChange={handleSelectAllChange}
           checked={isSelectAllChecked}
         />
-        <label htmlFor={SELECT_ALL}>{SELECT_ALL}</label>
+        <label style={{ cursor: 'pointer' }} htmlFor={SELECT_ALL}>
+          {SELECT_ALL}
+        </label>
       </div>
 
       {siteConfigs.map(({ title, icon }) => (
         <div key={title} className="line">
           <input
+            style={{ cursor: 'pointer' }}
             type="checkbox"
             id={title}
-            onChange={() => handleSiteChange(title)}
+            onChange={() => handleCheckboxClick(title)}
             checked={sites[title]}
           />
-          <label htmlFor={title}>
+
+          <span
+            style={{ width: '100%', cursor: 'pointer' }}
+            onClick={() => handleTextClick(title)}
+          >
             <Icon src={icon} alt={title} />
             {title}
-          </label>
+          </span>
         </div>
       ))}
 
       <div className="line">
         <input
+          style={{ cursor: 'pointer' }}
           type="checkbox"
           id={ALSO_SHOW_GAMES_WITHOUT_IMPLEMENTATION}
           onChange={handleIsAlsoShowGamesWithoutImplementationChange}
           checked={isAlsoShowGamesWithoutImplementation}
         />
-        <label htmlFor={ALSO_SHOW_GAMES_WITHOUT_IMPLEMENTATION}>
+        <label
+          style={{ cursor: 'pointer' }}
+          htmlFor={ALSO_SHOW_GAMES_WITHOUT_IMPLEMENTATION}
+        >
           {ALSO_SHOW_GAMES_WITHOUT_IMPLEMENTATION}
         </label>
       </div>
