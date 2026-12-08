@@ -2,7 +2,7 @@ import { getBGGGamesRanks } from './bgg-games-ranks';
 import { getDigitalBoardGames, NAME_ID_SEPARATOR } from './digital-board-games';
 import { Game } from '../types/game';
 import { siteConfigs, SiteTitle } from './site-configs';
-import { FilterState } from '../types/filter-state';
+import { FilterAndSortByState } from '../types/filter-and-sort-by-state';
 
 const sortByRank = (
   { rank: rank1, name: name1 }: { rank: number; name: string },
@@ -72,17 +72,20 @@ export const getSiteData = (
   };
 };
 
-export const filterGames = (games: Game[], filter: FilterState): Game[] => {
+export const filterAndSortGames = (
+  games: Game[],
+  filterAndSortBy: FilterAndSortByState,
+): Game[] => {
   const result: Game[] = [];
 
   for (const game of games) {
     const sites = game.sites.filter(
-      (site) => filter.sites[getSiteData(site).title],
+      (site) => filterAndSortBy.sites[getSiteData(site).title],
     );
 
     if (
-      (filter.shouldShowAllGames || sites.length > 0) &&
-      (game.usersRated ?? 0) >= filter.minUsersRated
+      (filterAndSortBy.shouldShowAllGames || sites.length > 0) &&
+      (game.usersRated ?? 0) >= filterAndSortBy.minUsersRated
     ) {
       result.push({
         ...game,
@@ -91,5 +94,22 @@ export const filterGames = (games: Game[], filter: FilterState): Game[] => {
     }
   }
 
-  return result;
+  switch (filterAndSortBy.sortBy) {
+    case 'rank':
+      return [...result].sort((a, b) =>
+        a.rank !== 0 && b.rank !== 0 ? a.rank - b.rank : 0,
+      );
+    case 'year':
+      return [...result].sort((a, b) =>
+        a.year && b.year ? b.year - a.year : 0,
+      );
+    case 'rating':
+      return [...result].sort((a, b) => (b.average || 0) - (a.average || 0));
+    case 'users rated':
+      return [...result].sort((a, b) =>
+        a.usersRated && b.usersRated ? b.usersRated - a.usersRated : 0,
+      );
+    default:
+      return [...result];
+  }
 };

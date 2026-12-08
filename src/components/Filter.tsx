@@ -1,14 +1,17 @@
 import { siteConfigs, SiteTitle } from '../services/site-configs';
-import { FilterState, SitesFilter } from '../types/filter-state';
+import {
+  FilterAndSortByState,
+  SitesFilter,
+} from '../types/filter-and-sort-by-state';
 import { Icon } from './Icon';
 
 interface Props {
-  filter: FilterState;
-  setFilter: (filter: FilterState) => void;
+  filterAndSortBy: FilterAndSortByState;
+  setFilterAndSortBy: (filterAndSortBy: FilterAndSortByState) => void;
 }
 
-export const Filter = ({ filter, setFilter }: Props) => {
-  const { sites, shouldShowAllGames } = filter;
+export const Filter = ({ filterAndSortBy, setFilterAndSortBy }: Props) => {
+  const { sites, shouldShowAllGames } = filterAndSortBy;
 
   const handleCheckboxClick = (title: SiteTitle) => {
     const siteTitles = Object.keys(sites) as SiteTitle[];
@@ -16,15 +19,16 @@ export const Filter = ({ filter, setFilter }: Props) => {
     const isOnlySelected =
       sites[title] && siteTitles.every((key) => key === title || !sites[key]);
 
-    setFilter({
+    setFilterAndSortBy({
       sites: Object.fromEntries(
         siteTitles.map((key) => [
           key,
           isOnlySelected ? true : key === title ? !sites[title] : sites[key],
         ]),
       ) as SitesFilter,
-      shouldShowAllGames: filter.shouldShowAllGames,
-      minUsersRated: filter.minUsersRated,
+      shouldShowAllGames: filterAndSortBy.shouldShowAllGames,
+      minUsersRated: filterAndSortBy.minUsersRated,
+      sortBy: filterAndSortBy.sortBy,
     });
   };
 
@@ -33,7 +37,7 @@ export const Filter = ({ filter, setFilter }: Props) => {
       sites[title] &&
       Object.entries(sites).every(([key, value]) => key === title || !value);
 
-    setFilter({
+    setFilterAndSortBy({
       sites: Object.fromEntries(
         Object.keys(sites).map((key) => [
           key,
@@ -41,15 +45,17 @@ export const Filter = ({ filter, setFilter }: Props) => {
         ]),
       ) as SitesFilter,
       shouldShowAllGames: false,
-      minUsersRated: filter.minUsersRated,
+      minUsersRated: filterAndSortBy.minUsersRated,
+      sortBy: filterAndSortBy.sortBy,
     });
   };
 
   const handleShouldShowAllGamesChange = () =>
-    setFilter({
+    setFilterAndSortBy({
       sites,
       shouldShowAllGames: !shouldShowAllGames,
-      minUsersRated: filter.minUsersRated,
+      minUsersRated: filterAndSortBy.minUsersRated,
+      sortBy: filterAndSortBy.sortBy,
     });
 
   return (
@@ -102,12 +108,12 @@ export const Filter = ({ filter, setFilter }: Props) => {
         <input
           type="number"
           id="minUsersRated"
-          value={filter.minUsersRated}
+          value={filterAndSortBy.minUsersRated}
           min="0"
           step="1000"
           onChange={(e) =>
-            setFilter({
-              ...filter,
+            setFilterAndSortBy({
+              ...filterAndSortBy,
               minUsersRated: Number(e.target.value),
             })
           }

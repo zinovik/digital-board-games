@@ -1,38 +1,26 @@
-import { useMemo, useState } from 'react';
 import { SiteLink } from './SiteLink';
 import { Game } from '../types/game';
+import {
+  FilterAndSortByState,
+  SortBy,
+} from '../types/filter-and-sort-by-state';
 
 interface Props {
   games: Game[];
+  filterAndSortBy: FilterAndSortByState;
+  setFilterAndSortBy: (filterAndSortBy: FilterAndSortByState) => void;
 }
 
 const ARROW = '↓';
 
-export const Games = ({ games }: Props) => {
-  const [sortBy, setSortBy] = useState<
-    'rank' | 'year' | 'rating' | 'users rated'
-  >('rank');
-
-  const sortedGames = useMemo(() => {
-    switch (sortBy) {
-      case 'rank':
-        return [...games].sort((a, b) =>
-          a.rank !== 0 && b.rank !== 0 ? a.rank - b.rank : 0,
-        );
-      case 'year':
-        return [...games].sort((a, b) =>
-          a.year && b.year ? b.year - a.year : 0,
-        );
-      case 'rating':
-        return [...games].sort((a, b) => (b.average || 0) - (a.average || 0));
-      case 'users rated':
-        return [...games].sort((a, b) =>
-          a.usersRated && b.usersRated ? b.usersRated - a.usersRated : 0,
-        );
-      default:
-        return [...games];
-    }
-  }, [games, sortBy]);
+export const Games = ({
+  games,
+  filterAndSortBy,
+  setFilterAndSortBy,
+}: Props) => {
+  const setSortBy = (newSortBy: SortBy) => {
+    setFilterAndSortBy({ ...filterAndSortBy, sortBy: newSortBy });
+  };
 
   return (
     <div style={{ paddingTop: '0.5rem', paddingBottom: '0.5rem' }}>
@@ -42,12 +30,12 @@ export const Games = ({ games }: Props) => {
           className="cell rank"
           onClick={() => setSortBy('rank')}
         >
-          {sortBy === 'rank' ? ARROW : null}Rank
+          {filterAndSortBy.sortBy === 'rank' ? ARROW : null}Rank
         </div>
         <div className="cell game">
           <span>Game</span> (
           <span style={{ cursor: 'pointer' }} onClick={() => setSortBy('year')}>
-            {sortBy === 'year' ? ARROW : null}year
+            {filterAndSortBy.sortBy === 'year' ? ARROW : null}year
           </span>
           ){' '}
           <span
@@ -58,7 +46,7 @@ export const Games = ({ games }: Props) => {
             }}
             onClick={() => setSortBy('rating')}
           >
-            {sortBy === 'rating' ? ARROW : null}rating
+            {filterAndSortBy.sortBy === 'rating' ? ARROW : null}rating
           </span>
           ,{' '}
           <span
@@ -69,13 +57,13 @@ export const Games = ({ games }: Props) => {
             }}
             onClick={() => setSortBy('users rated')}
           >
-            {sortBy === 'users rated' ? ARROW : null}users rated
+            {filterAndSortBy.sortBy === 'users rated' ? ARROW : null}users rated
           </span>
         </div>
         <div className="cell sites">Sites</div>
       </div>
 
-      {sortedGames.map((game) => (
+      {games.map((game) => (
         <div className="row" key={`${game.name}${game.id}`}>
           <div className="cell rank">{game.rank}</div>
           <a

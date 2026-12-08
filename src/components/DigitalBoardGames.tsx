@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Filter } from './Filter';
 import { Games } from './Games';
-import { filterGames, getGames } from '../services';
+import { filterAndSortGames, getGames } from '../services';
 import { siteConfigs } from '../services/site-configs';
 import { Game } from '../types/game';
-import { FilterState, SitesFilter } from '../types/filter-state';
+import {
+  FilterAndSortByState,
+  SitesFilter,
+  SORT_BY,
+  SortBy,
+} from '../types/filter-and-sort-by-state';
 
 const SITES_URL_PARAM = 'sites';
 const MIN_USERS_RATED_URL_PARAM = 'min-users-rated';
 const SHOW_ALL_GAMES_URL_PARAM = 'show-all-games';
+const SORT_BY_URL_PARAM = 'sort-by';
 
 const SITES_URL_PARAM_SEPARATOR = '|';
 
@@ -16,12 +22,14 @@ const DEFAULT_SITES_URL_PARAM_VALUE = siteConfigs
   .map((siteConfig) => siteConfig.id)
   .join(SITES_URL_PARAM_SEPARATOR);
 const DEFAULT_MIN_USERS_RATED_URL_PARAM_VALUE = 1;
+const DEFAULT_SORT_BY_URL_PARAM_VALUE = 'rank';
 
 const urlParamsToFilter = (
   sitesUrlParam: string,
   minUsersUrlParam: number,
   shouldShowAllGamesUrlParam: boolean,
-): FilterState => {
+  sortByUrlParam: SortBy,
+): FilterAndSortByState => {
   const sites = sitesUrlParam.split(SITES_URL_PARAM_SEPARATOR);
 
   return {
@@ -31,15 +39,17 @@ const urlParamsToFilter = (
     }, {} as SitesFilter),
     shouldShowAllGames: shouldShowAllGamesUrlParam,
     minUsersRated: minUsersUrlParam,
+    sortBy: sortByUrlParam,
   };
 };
 
 const filterToUrlParams = (
-  filterState: FilterState,
+  filterState: FilterAndSortByState,
 ): {
   sites: string | null;
   minUsersRated: string | null;
   shouldShowAllGames: string | null;
+  sortBy: string | null;
 } => {
   const sites = siteConfigs
     .filter((siteConfig) => filterState.sites[siteConfig.title])
@@ -56,6 +66,10 @@ const filterToUrlParams = (
       filterState.shouldShowAllGames === false
         ? null
         : filterState.shouldShowAllGames.toString(),
+    sortBy:
+      filterState.sortBy === DEFAULT_SORT_BY_URL_PARAM_VALUE
+        ? null
+        : filterState.sortBy,
   };
 };
 
@@ -68,9 +82,9 @@ export const DigitalBoardGames = () => {
   }, []);
 
   // FILTER TO URL
-  const handleSetFilter = (filter: FilterState) => {
+  const handleSetFilterAndSortBy = (filter: FilterAndSortByState) => {
     const url = new URL(window.location.href);
-    const { sites, minUsersRated, shouldShowAllGames } =
+    const { sites, minUsersRated, shouldShowAllGames, sortBy } =
       filterToUrlParams(filter);
 
     if (sites !== null) {
@@ -94,6 +108,12 @@ export const DigitalBoardGames = () => {
       url.searchParams.delete(SHOW_ALL_GAMES_URL_PARAM);
     }
 
+    if (sortBy !== null) {
+      url.searchParams.set(SORT_BY_URL_PARAM, sortBy);
+    } else {
+      url.searchParams.delete(SORT_BY_URL_PARAM);
+    }
+
     window.history.pushState({}, '', url);
 
     setForceRerender((x) => x + 1);
@@ -108,25 +128,37 @@ export const DigitalBoardGames = () => {
   );
   const shouldShowAllGamesUrlParam =
     url.searchParams.get(SHOW_ALL_GAMES_URL_PARAM) === 'true';
-  const filter = urlParamsToFilter(
+  const filterAndSortBy = urlParamsToFilter(
     sitesUrlParam !== null ? sitesUrlParam : DEFAULT_SITES_URL_PARAM_VALUE,
     isNaN(minUsersUrlParam)
       ? DEFAULT_MIN_USERS_RATED_URL_PARAM_VALUE
       : minUsersUrlParam,
     shouldShowAllGamesUrlParam,
+    SORT_BY.includes(url.searchParams.get(SORT_BY_URL_PARAM) as SortBy)
+      ? (url.searchParams.get(SORT_BY_URL_PARAM) as SortBy)
+      : DEFAULT_SORT_BY_URL_PARAM_VALUE,
   );
 
-  const filteredGames = filterGames(games, filter);
+  const filteredAndSortedGames = filterAndSortGames(games, filterAndSortBy);
 
   return (
     <main>
-      <Filter filter={filter} setFilter={handleSetFilter} />
+      <Filter
+        filterAndSortBy={filterAndSortBy}
+        setFilterAndSortBy={handleSetFilterAndSortBy}
+      />
 
       {games.length === 0 && (
         <div style={{ padding: '0.5rem' }}>⏳ Loading... Please wait</div>
       )}
 
-      {games.length > 0 && <Games games={filteredGames} />}
+      {games.length > 0 && (
+        <Games
+          games={filteredAndSortedGames}
+          filterAndSortBy={filterAndSortBy}
+          setFilterAndSortBy={handleSetFilterAndSortBy}
+        />
+      )}
     </main>
   );
 };
