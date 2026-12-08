@@ -32,14 +32,22 @@ export const Filter = ({ filter, setFilter }: Props) => {
     });
   };
 
-  const handleCheckboxClick = (title: SiteTitle) =>
+  const handleCheckboxClick = (title: SiteTitle) => {
+    const siteTitles = Object.keys(sites) as SiteTitle[];
+
+    const isOnlySelected =
+      sites[title] && siteTitles.every((key) => key === title || !sites[key]);
+
     setFilter({
-      sites: {
-        ...sites,
-        [title]: !sites[title],
-      },
+      sites: Object.fromEntries(
+        siteTitles.map((key) => [
+          key,
+          isOnlySelected ? true : key === title ? !sites[title] : sites[key],
+        ]),
+      ) as SitesFilter,
       isAlsoShowGamesWithoutImplementation,
     });
+  };
 
   const handleTextClick = (title: SiteTitle) => {
     const isOnlySelected =

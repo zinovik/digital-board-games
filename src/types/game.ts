@@ -1,7 +1,7 @@
 export interface Game {
   rank: number;
   name: string;
-  year?: string;
+  year?: number;
   id?: string;
   sites: string[];
   average?: number;

@@ -4,7 +4,7 @@ import { BOARDGAMES_RANKS_CSV_URL } from '../constants';
 interface BGGGame {
   rank: number;
   name: string;
-  year: string;
+  year: number;
   id: string;
   average: number;
   usersRated: number;
@@ -38,7 +38,7 @@ async function fetchAndParseBGGGamesRanks(): Promise<BGGGame[]> {
   return records.map((record) => ({
     rank: Number(record[rankIndex]),
     name: record[nameIndex],
-    year: record[yearIndex],
+    year: Number(record[yearIndex]),
     id: record[idIndex],
     average: Number(record[averageIndex]),
     usersRated: Math.round(Number(record[usersRatedIndex]) / 1000),

@@ -23,7 +23,7 @@ export const Games = ({ games }: Props) => {
         );
       case 'year':
         return [...games].sort((a, b) =>
-          a.year && b.year ? Number(b.year) - Number(a.year) : 0,
+          a.year && b.year ? b.year - a.year : 0,
         );
       case 'rating':
         return [...games].sort((a, b) => (b.average || 0) - (a.average || 0));
