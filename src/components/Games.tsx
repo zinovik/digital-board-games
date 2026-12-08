@@ -9,11 +9,9 @@ interface Props {
 const ARROW = '↓';
 
 export const Games = ({ games }: Props) => {
-  const [sortBy, setSortBy] = useState<'rank' | 'year' | 'rating' | 'users'>(
-    'rank',
-  );
-
-  console.log(games.length);
+  const [sortBy, setSortBy] = useState<
+    'rank' | 'year' | 'rating' | 'users rated'
+  >('rank');
 
   const sortedGames = useMemo(() => {
     switch (sortBy) {
@@ -27,7 +25,7 @@ export const Games = ({ games }: Props) => {
         );
       case 'rating':
         return [...games].sort((a, b) => (b.average || 0) - (a.average || 0));
-      case 'users':
+      case 'users rated':
         return [...games].sort((a, b) =>
           a.usersRated && b.usersRated ? b.usersRated - a.usersRated : 0,
         );
@@ -69,9 +67,9 @@ export const Games = ({ games }: Props) => {
               fontWeight: 'bold',
               cursor: 'pointer',
             }}
-            onClick={() => setSortBy('users')}
+            onClick={() => setSortBy('users rated')}
           >
-            {sortBy === 'users' ? ARROW : null}users
+            {sortBy === 'users rated' ? ARROW : null}users rated
           </span>
         </div>
         <div className="cell sites">Sites</div>
@@ -107,7 +105,8 @@ export const Games = ({ games }: Props) => {
                 : 'black',
             }}
           >
-            {game.average?.toFixed(3)}, {game.usersRated}k
+            {game.average?.toFixed(3)},{' '}
+            {((game.usersRated ?? 0) / 1000).toFixed(1)}k
           </div>
           <div className="cell sites">
             {game.sites.map((site) => (

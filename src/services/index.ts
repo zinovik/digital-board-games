@@ -80,7 +80,10 @@ export const filterGames = (games: Game[], filter: FilterState): Game[] => {
       (site) => filter.sites[getSiteData(site).title],
     );
 
-    if (filter.isAlsoShowGamesWithoutImplementation || sites.length > 0) {
+    if (
+      (filter.shouldShowAllGames || sites.length > 0) &&
+      (game.usersRated ?? 0) >= filter.minUsersRated
+    ) {
       result.push({
         ...game,
         sites,

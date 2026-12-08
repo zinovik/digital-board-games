@@ -11,10 +11,7 @@ import steamIcon from '../icons/steam.png';
 import desktopIcon from '../icons/desktop.png';
 import webIcon from '../icons/web.webp';
 
-export const SELECT_ALL = 'Select all';
-export const ALSO_SHOW_GAMES_WITHOUT_IMPLEMENTATION =
-  'Also, show the games without implementation on selected sites';
-export const ALSO_SHOW_GAMES_WITHOUT_IMPLEMENTATION_ID = 'sa';
+export const SHOW_ALL_GAMES = 'Show all games';
 
 export const siteConfigs = [
   {

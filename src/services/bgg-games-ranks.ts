@@ -41,7 +41,7 @@ async function fetchAndParseBGGGamesRanks(): Promise<BGGGame[]> {
     year: Number(record[yearIndex]),
     id: record[idIndex],
     average: Number(record[averageIndex]),
-    usersRated: Math.round(Number(record[usersRatedIndex]) / 1000),
+    usersRated: Number(record[usersRatedIndex]),
   }));
 }
 
