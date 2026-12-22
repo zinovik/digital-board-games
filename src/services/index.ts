@@ -96,20 +96,18 @@ export const filterAndSortGames = (
 
   switch (filterAndSortBy.sortBy) {
     case 'rank':
-      return [...result].sort((a, b) =>
+      return result.sort((a, b) =>
         a.rank !== 0 && b.rank !== 0 ? a.rank - b.rank : 0,
       );
     case 'year':
-      return [...result].sort((a, b) =>
-        a.year && b.year ? b.year - a.year : 0,
-      );
+      return result.sort((a, b) => (a.year && b.year ? b.year - a.year : 0));
     case 'rating':
-      return [...result].sort((a, b) => (b.average || 0) - (a.average || 0));
+      return result.sort((a, b) => (b.average || 0) - (a.average || 0));
     case 'users rated':
-      return [...result].sort((a, b) =>
+      return result.sort((a, b) =>
         a.usersRated && b.usersRated ? b.usersRated - a.usersRated : 0,
       );
     default:
-      return [...result];
+      return result;
   }
 };
