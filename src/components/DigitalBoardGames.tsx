@@ -1,12 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Filter } from './Filter';
 import { Games } from './Games';
-import { filterAndSortGames, getGames } from '../services';
+import {
+  filterGames,
+  filterToUrlParams,
+  getGames,
+  sortGames,
+  urlParamsToFilter,
+} from '../services';
 import { siteConfigs } from '../services/site-configs';
 import { Game } from '../types/game';
 import {
   FilterAndSortByState,
-  SitesFilter,
   SORT_BY,
   SortBy,
 } from '../types/filter-and-sort-by-state';
@@ -23,55 +28,6 @@ const DEFAULT_SITES_URL_PARAM_VALUE = siteConfigs
   .join(SITES_URL_PARAM_SEPARATOR);
 const DEFAULT_MIN_USERS_RATED_URL_PARAM_VALUE = 1;
 const DEFAULT_SORT_BY_URL_PARAM_VALUE = 'rank';
-
-const urlParamsToFilter = (
-  sitesUrlParam: string,
-  minUsersUrlParam: number,
-  shouldShowAllGamesUrlParam: boolean,
-  sortByUrlParam: SortBy,
-): FilterAndSortByState => {
-  const sites = sitesUrlParam.split(SITES_URL_PARAM_SEPARATOR);
-
-  return {
-    sites: siteConfigs.reduce((mutableAcc, config) => {
-      mutableAcc[config.title] = sites.includes(config.id);
-      return mutableAcc;
-    }, {} as SitesFilter),
-    shouldShowAllGames: shouldShowAllGamesUrlParam,
-    minUsersRated: minUsersUrlParam,
-    sortBy: sortByUrlParam,
-  };
-};
-
-const filterToUrlParams = (
-  filterState: FilterAndSortByState,
-): {
-  sites: string | null;
-  minUsersRated: string | null;
-  shouldShowAllGames: string | null;
-  sortBy: string | null;
-} => {
-  const sites = siteConfigs
-    .filter((siteConfig) => filterState.sites[siteConfig.title])
-    .map((siteConfigs) => siteConfigs.id)
-    .join(SITES_URL_PARAM_SEPARATOR);
-
-  return {
-    sites: sites === DEFAULT_SITES_URL_PARAM_VALUE ? null : sites,
-    minUsersRated:
-      filterState.minUsersRated === DEFAULT_MIN_USERS_RATED_URL_PARAM_VALUE
-        ? null
-        : filterState.minUsersRated.toString(),
-    shouldShowAllGames:
-      filterState.shouldShowAllGames === false
-        ? null
-        : filterState.shouldShowAllGames.toString(),
-    sortBy:
-      filterState.sortBy === DEFAULT_SORT_BY_URL_PARAM_VALUE
-        ? null
-        : filterState.sortBy,
-  };
-};
 
 export const DigitalBoardGames = () => {
   const [games, setGames] = useState([] as Game[]);
@@ -139,7 +95,24 @@ export const DigitalBoardGames = () => {
       : DEFAULT_SORT_BY_URL_PARAM_VALUE,
   );
 
-  const filteredAndSortedGames = filterAndSortGames(games, filterAndSortBy);
+  const filteredGames = useMemo(() => {
+    return filterGames(
+      games,
+      filterAndSortBy.sites,
+      filterAndSortBy.shouldShowAllGames,
+      filterAndSortBy.minUsersRated,
+    );
+  }, [
+    games,
+    filterAndSortBy.sites,
+    filterAndSortBy.shouldShowAllGames,
+    filterAndSortBy.minUsersRated,
+  ]);
+
+  const filteredAndSortedGames = useMemo(
+    () => sortGames(filteredGames, filterAndSortBy.sortBy),
+    [filteredGames, filterAndSortBy.sortBy],
+  );
 
   return (
     <main>

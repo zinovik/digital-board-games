@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Game } from '../types/game';
 import { SiteLink } from './SiteLink';
 
@@ -5,7 +6,7 @@ interface Props {
   game: Game;
 }
 
-export const GameRow = ({ game }: Props) => (
+export const GameRow = memo(({ game }: Props) => (
   <div className="row">
     <div className="cell rank">{game.rank}</div>
     <a
@@ -43,4 +44,4 @@ export const GameRow = ({ game }: Props) => (
       ))}
     </div>
   </div>
-);
+));
