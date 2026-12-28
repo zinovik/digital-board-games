@@ -2,19 +2,7 @@ import { getBGGGamesRanks } from './bgg-games-ranks';
 import { getDigitalBoardGames, NAME_ID_SEPARATOR } from './digital-board-games';
 import { Game } from '../types/game';
 import { siteConfigs, SiteTitle } from './site-configs';
-import {
-  FilterAndSortByState,
-  SitesFilter,
-  SortBy,
-} from '../types/filter-and-sort-by-state';
-
-const SITES_URL_PARAM_SEPARATOR = '|';
-
-const DEFAULT_SITES_URL_PARAM_VALUE = siteConfigs
-  .map((siteConfig) => siteConfig.id)
-  .join(SITES_URL_PARAM_SEPARATOR);
-const DEFAULT_MIN_USERS_RATED_URL_PARAM_VALUE = 1;
-const DEFAULT_SORT_BY_URL_PARAM_VALUE = 'rank';
+import { SortBy } from '../types/filter-and-sort-by-state';
 
 const sortByRank = (
   { rank: rank1, name: name1 }: { rank: number; name: string },
@@ -84,55 +72,6 @@ export const getSiteData = (
   };
 };
 
-export const urlParamsToFilter = (
-  sitesUrlParam: string,
-  minUsersUrlParam: number,
-  shouldShowAllGamesUrlParam: boolean,
-  sortByUrlParam: SortBy,
-): FilterAndSortByState => {
-  const sites = sitesUrlParam.split(SITES_URL_PARAM_SEPARATOR);
-
-  return {
-    sites: siteConfigs.reduce((mutableAcc, config) => {
-      mutableAcc[config.title] = sites.includes(config.id);
-      return mutableAcc;
-    }, {} as SitesFilter),
-    shouldShowAllGames: shouldShowAllGamesUrlParam,
-    minUsersRated: minUsersUrlParam,
-    sortBy: sortByUrlParam,
-  };
-};
-
-export const filterToUrlParams = (
-  filterState: FilterAndSortByState,
-): {
-  sites: string | null;
-  minUsersRated: string | null;
-  shouldShowAllGames: string | null;
-  sortBy: string | null;
-} => {
-  const sites = siteConfigs
-    .filter((siteConfig) => filterState.sites[siteConfig.title])
-    .map((siteConfigs) => siteConfigs.id)
-    .join(SITES_URL_PARAM_SEPARATOR);
-
-  return {
-    sites: sites === DEFAULT_SITES_URL_PARAM_VALUE ? null : sites,
-    minUsersRated:
-      filterState.minUsersRated === DEFAULT_MIN_USERS_RATED_URL_PARAM_VALUE
-        ? null
-        : filterState.minUsersRated.toString(),
-    shouldShowAllGames:
-      filterState.shouldShowAllGames === false
-        ? null
-        : filterState.shouldShowAllGames.toString(),
-    sortBy:
-      filterState.sortBy === DEFAULT_SORT_BY_URL_PARAM_VALUE
-        ? null
-        : filterState.sortBy,
-  };
-};
-
 export const filterGames = (
   games: Game[],
   filterSites: Record<string, boolean>,
@@ -144,7 +83,6 @@ export const filterGames = (
   for (const game of games) {
     const sites = game.sites.filter(
       (site) => filterSites[getSiteData(site).title],
-      8384,
     );
 
     if (
@@ -166,8 +104,10 @@ export const sortGames = (games: Game[], sortBy: SortBy): Game[] => {
 
   switch (sortBy) {
     case 'rank':
-      return result.sort((a, b) =>
-        a.rank !== 0 && b.rank !== 0 ? a.rank - b.rank : 0,
+      return result.sort(
+        (a, b) =>
+          (a.rank || Number.MAX_SAFE_INTEGER) -
+          (b.rank || Number.MAX_SAFE_INTEGER),
       );
     case 'year':
       return result.sort((a, b) => {
@@ -179,9 +119,7 @@ export const sortGames = (games: Game[], sortBy: SortBy): Game[] => {
     case 'rating':
       return result.sort((a, b) => (b.average || 0) - (a.average || 0));
     case 'users rated':
-      return result.sort((a, b) =>
-        a.usersRated && b.usersRated ? b.usersRated - a.usersRated : 0,
-      );
+      return result.sort((a, b) => (b.usersRated ?? 0) - (a.usersRated ?? 0));
     default:
       return result;
   }

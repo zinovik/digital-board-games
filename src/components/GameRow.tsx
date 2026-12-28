@@ -6,6 +6,13 @@ interface Props {
   game: Game;
 }
 
+const getRatingColor = (rating = 0) => {
+  if (rating >= 8) return '#1d804c';
+  if (rating >= 7) return '#1978b3';
+  if (rating >= 5) return '#5369a2';
+  return 'black';
+};
+
 export const GameRow = memo(({ game }: Props) => (
   <div className="row">
     <div className="cell rank">{game.rank}</div>
@@ -25,15 +32,7 @@ export const GameRow = memo(({ game }: Props) => (
         fontSize: '0.7rem',
         margin: 'auto',
         fontWeight: 'bold',
-        color: game.average
-          ? game.average >= 8
-            ? '#1d804c'
-            : game.average >= 7
-              ? '#1978b3'
-              : game.average >= 5
-                ? '#5369a2'
-                : 'black'
-          : 'black',
+        color: getRatingColor(game.average),
       }}
     >
       {game.average?.toFixed(3)}, {((game.usersRated ?? 0) / 1000).toFixed(1)}k
