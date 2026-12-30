@@ -28,6 +28,8 @@ export const Filter = ({ filterAndSortBy, setFilterAndSortBy }: Props) => {
       ) as SitesFilter,
       shouldShowAllGames: filterAndSortBy.shouldShowAllGames,
       minUsersRated: filterAndSortBy.minUsersRated,
+      minYear: filterAndSortBy.minYear,
+      maxYear: filterAndSortBy.maxYear,
       sortBy: filterAndSortBy.sortBy,
     });
   };
@@ -46,6 +48,8 @@ export const Filter = ({ filterAndSortBy, setFilterAndSortBy }: Props) => {
       ) as SitesFilter,
       shouldShowAllGames: false,
       minUsersRated: filterAndSortBy.minUsersRated,
+      minYear: filterAndSortBy.minYear,
+      maxYear: filterAndSortBy.maxYear,
       sortBy: filterAndSortBy.sortBy,
     });
   };
@@ -55,6 +59,8 @@ export const Filter = ({ filterAndSortBy, setFilterAndSortBy }: Props) => {
       sites,
       shouldShowAllGames: !shouldShowAllGames,
       minUsersRated: filterAndSortBy.minUsersRated,
+      minYear: filterAndSortBy.minYear,
+      maxYear: filterAndSortBy.maxYear,
       sortBy: filterAndSortBy.sortBy,
     });
 
@@ -115,6 +121,60 @@ export const Filter = ({ filterAndSortBy, setFilterAndSortBy }: Props) => {
             setFilterAndSortBy({
               ...filterAndSortBy,
               minUsersRated: Number(e.target.value),
+            })
+          }
+        />
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'flex-start',
+          gap: '8px',
+          paddingLeft: '0.3rem',
+        }}
+      >
+        <label htmlFor="minYear" style={{ width: 'auto' }}>
+          Min year:
+        </label>
+        <input
+          type="number"
+          id="minYear"
+          value={filterAndSortBy.minYear}
+          min="-2600"
+          step="1"
+          onChange={(e) =>
+            setFilterAndSortBy({
+              ...filterAndSortBy,
+              minYear: Number(e.target.value),
+            })
+          }
+        />
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'flex-start',
+          gap: '8px',
+          paddingLeft: '0.3rem',
+        }}
+      >
+        <label htmlFor="maxYear" style={{ width: 'auto' }}>
+          Max year:
+        </label>
+        <input
+          type="number"
+          id="maxYear"
+          value={filterAndSortBy.maxYear}
+          min="-2600"
+          step="1"
+          onChange={(e) =>
+            setFilterAndSortBy({
+              ...filterAndSortBy,
+              maxYear: Number(e.target.value),
             })
           }
         />

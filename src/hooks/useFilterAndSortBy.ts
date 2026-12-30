@@ -9,6 +9,8 @@ import {
 
 const SITES_URL_PARAM = 'sites';
 const MIN_USERS_RATED_URL_PARAM = 'min-users-rated';
+const MIN_YEAR_URL_PARAM = 'min-year';
+const MAX_YEAR_URL_PARAM = 'max-year';
 const SHOW_ALL_GAMES_URL_PARAM = 'show-all-games';
 const SORT_BY_URL_PARAM = 'sort-by';
 
@@ -18,6 +20,8 @@ const DEFAULT_SITES_URL = siteConfigs
   .map((siteConfig) => siteConfig.id)
   .join(SITES_URL_PARAM_SEPARATOR);
 const DEFAULT_MIN_USERS_RATED_URL = 1;
+const DEFAULT_MIN_YEAR_URL = -2600;
+const DEFAULT_MAX_YEAR_URL = 2100;
 const DEFAULT_SHOW_ALL_GAMES_URL = false;
 const DEFAULT_SORT_BY_URL = 'rank';
 
@@ -67,6 +71,14 @@ export const useFilterAndSortBy = (): [
       url.searchParams.get(MIN_USERS_RATED_URL_PARAM) ?? '',
       10,
     );
+    const minYear = parseInt(
+      url.searchParams.get(MIN_YEAR_URL_PARAM) ?? '',
+      10,
+    );
+    const maxYear = parseInt(
+      url.searchParams.get(MAX_YEAR_URL_PARAM) ?? '',
+      10,
+    );
     const sortByParam = url.searchParams.get(SORT_BY_URL_PARAM) as SortBy;
 
     return {
@@ -74,6 +86,8 @@ export const useFilterAndSortBy = (): [
       shouldShowAllGames:
         url.searchParams.get(SHOW_ALL_GAMES_URL_PARAM) === 'true',
       minUsersRated: minUsers >= 0 ? minUsers : DEFAULT_MIN_USERS_RATED_URL,
+      minYear: minYear >= -2600 ? minYear : DEFAULT_MIN_YEAR_URL,
+      maxYear: maxYear <= 2100 ? maxYear : DEFAULT_MAX_YEAR_URL,
       sortBy: SORT_BY.includes(sortByParam) ? sortByParam : DEFAULT_SORT_BY_URL,
     };
   }, [href, sites]);
@@ -92,6 +106,18 @@ export const useFilterAndSortBy = (): [
       MIN_USERS_RATED_URL_PARAM,
       String(filter.minUsersRated),
       String(DEFAULT_MIN_USERS_RATED_URL),
+    );
+    setParam(
+      url,
+      MIN_YEAR_URL_PARAM,
+      String(filter.minYear),
+      String(DEFAULT_MIN_YEAR_URL),
+    );
+    setParam(
+      url,
+      MAX_YEAR_URL_PARAM,
+      String(filter.maxYear),
+      String(DEFAULT_MAX_YEAR_URL),
     );
     setParam(
       url,

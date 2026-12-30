@@ -8,5 +8,7 @@ export type FilterAndSortByState = {
   sites: SitesFilter;
   shouldShowAllGames: boolean;
   minUsersRated: number;
+  minYear: number;
+  maxYear: number;
   sortBy: SortBy;
 };

@@ -26,12 +26,16 @@ export const DigitalBoardGames = () => {
       filterAndSortBy.sites,
       filterAndSortBy.shouldShowAllGames,
       filterAndSortBy.minUsersRated,
+      filterAndSortBy.minYear,
+      filterAndSortBy.maxYear,
     );
   }, [
     games,
     filterAndSortBy.sites,
     filterAndSortBy.shouldShowAllGames,
     filterAndSortBy.minUsersRated,
+    filterAndSortBy.minYear,
+    filterAndSortBy.maxYear,
   ]);
 
   const filteredAndSortedGames = useMemo(

@@ -77,6 +77,8 @@ export const filterGames = (
   filterSites: Record<string, boolean>,
   shouldShowAllGames: boolean,
   minUsersRated: number,
+  minYear: number,
+  maxYear: number,
 ): Game[] => {
   const result: Game[] = [];
 
@@ -87,7 +89,9 @@ export const filterGames = (
 
     if (
       (shouldShowAllGames || sites.length > 0) &&
-      (game.usersRated ?? 0) >= minUsersRated
+      (game.usersRated ?? 0) >= minUsersRated &&
+      (game.year ?? -2600) >= minYear &&
+      (game.year ?? 2100) <= maxYear
     ) {
       result.push({
         ...game,
